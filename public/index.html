@@ -84,6 +84,9 @@
   .dish-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
   .dish-row{display:flex;gap:12px;min-width:0}
   .dish-img{flex:none;width:88px;height:88px;object-fit:cover;border-radius:12px}
+  .dish-side{flex:none;width:88px;display:flex;flex-direction:column;gap:8px}
+  .dish-side .add{width:100%;text-align:center}
+  .dish-side .stepper{width:100%;justify-content:space-between}
   /* ---------- most loved ---------- */
   .loved{margin-top:24px;min-width:0}
   .loved h3{font-family:Georgia,serif;font-size:28px;margin:0 0 12px;font-weight:600}
@@ -160,6 +163,7 @@
     .loved-row{margin:0 -12px;padding-left:12px;padding-right:12px}
     .loved-card{flex-basis:72vw;max-width:280px}
     .dish-img{width:76px;height:76px}
+    .dish-side{width:76px}
     .cats{top:51px;margin:0 -12px;padding:10px 12px 8px}
     section.cat{scroll-margin-top:112px;margin-top:20px}
     .dish{padding:14px}
@@ -410,9 +414,12 @@ function dishCard(i){
     + '</div>'
     + (i.description ? '<p>' + esc(i.description) + '</p>' : '<p></p>')
     + (i.spice ? '<div class="spice">' + SPICE[Math.min(3, i.spice)] + '</div>' : '')
-    + '<div class="dish-foot"><span class="price">' + fmt(i.price) + '</span>' + addControl(i) + '</div>'
+    + '<div class="dish-foot"><span class="price">' + fmt(i.price) + '</span></div>'
     + '</div>'
+    + '<div class="dish-side">'
     + (photo ? '<img class="dish-img" src="' + photo + '" alt="' + esc(i.name) + '" loading="lazy">' : '')
+    + addControl(i)
+    + '</div>'
     + '</div></article>';
 }
 
