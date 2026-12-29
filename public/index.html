@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spice Route Kitchen — Order Online</title>
+<meta name="description" content="Order online for collection or delivery. Tandoori grills, curries, biryanis and fresh naan breads.">
+<style>
+  :root{
+    --ink:#221612; --muted:#7a6a61; --bg:#faf6f0; --card:#fff; --line:#eee2d6;
+    --brand:#7a1f1f; --brand-dark:#5c1515; --accent:#e8a13a; --accent-soft:#fdf0dc;
+    --green:#1e7d32; --radius:16px; --shadow:0 2px 10px rgba(60,30,10,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer}
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1120px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,var(--brand),#a33b1f);color:#fff;display:grid;place-items:center;font-size:20px;flex:none}
+  .topbar h1{font-size:17px;margin:0;line-height:1.15}
+  .topbar .sub{font-size:12px;color:var(--muted)}
+  .open-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9e4f;margin-right:5px;vertical-align:1px}
+  .open-dot.closed{background:#c0392b}
+  .basket-btn{margin-left:auto;background:var(--brand);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;display:flex;gap:8px;align-items:center}
+  .basket-btn .count{background:#fff;color:var(--brand);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:13px;padding:0 6px}
+  /* ---------- hero ---------- */
+  .hero{background:
+      radial-gradient(900px 340px at 85% -60px,rgba(232,161,58,.45),transparent 60%),
+      radial-gradient(700px 300px at -10% 120%,rgba(163,59,31,.55),transparent 60%),
+      linear-gradient(150deg,#3d0f0f,#7a1f1f 55%,#93301c);
+    color:#fff}
+  .hero-in{max-width:1120px;margin:auto;padding:38px 16px 30px}
+  .hero .kicker{letter-spacing:.18em;font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase}
+  .hero h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,54px);margin:8px 0 6px;line-height:1.05;font-weight:600}
+  .hero p{margin:0;color:#f3ddd2;max-width:560px;font-size:16px;line-height:1.45}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600}
+  .toggle{display:inline-flex;background:rgba(0,0,0,.28);border-radius:999px;padding:4px;margin-top:20px}
+  .toggle button{border:0;background:transparent;color:#f3ddd2;padding:10px 26px;border-radius:999px;font-weight:700;font-size:15px}
+  .toggle button.on{background:#fff;color:var(--brand)}
+  .eta{margin-top:10px;font-size:13.5px;color:#f3ddd2}
+  /* ---------- closed banner ---------- */
+  .closed-banner{max-width:1120px;margin:16px auto 0;padding:0 16px}
+  .closed-banner div{background:var(--brand);color:#fff;border-radius:var(--radius);padding:16px 18px;font-weight:700;font-size:16px}
+  /* ---------- layout ---------- */
+  .layout{max-width:1120px;margin:auto;padding:18px 16px 110px;display:grid;grid-template-columns:1fr;gap:22px}
+  @media(min-width:920px){.layout{grid-template-columns:minmax(0,1fr) 370px;padding-bottom:60px}}
+  /* ---------- search + categories ---------- */
+  .tools{display:flex;gap:10px;flex-wrap:wrap}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;padding:13px 14px 13px 42px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:15px;outline:none}
+  .search input:focus{border-color:var(--accent)}
+  .search span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .veg-toggle{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:0 16px;font-weight:600;font-size:14px;min-height:47px}
+  .veg-toggle input{width:18px;height:18px;accent-color:var(--green)}
+  .cats{position:sticky;top:59px;z-index:30;background:var(--bg);padding:12px 0 8px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .cats a{flex:none;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:650;font-size:14px}
+  .cats a:hover,.cats a.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  /* ---------- menu ---------- */
+  section.cat{scroll-margin-top:125px;margin-top:26px}
+  section.cat h3{font-family:Georgia,serif;font-size:25px;margin:0 0 4px;font-weight:600}
+  section.cat .cat-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  .dish{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+  .dish-top{display:flex;align-items:flex-start;gap:8px}
+  .dish h4{margin:0;font-size:16.5px;line-height:1.25;flex:1}
+  .veg-mark{flex:none;width:17px;height:17px;border:2px solid var(--green);border-radius:4px;display:grid;place-items:center;margin-top:2px}
+  .veg-mark i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .badge{flex:none;background:var(--accent-soft);color:#9a5b08;border-radius:999px;font-size:11px;font-weight:800;padding:4px 9px;letter-spacing:.03em}
+  .dish p{margin:0;color:var(--muted);font-size:14px;line-height:1.45;flex:1}
+  .spice{font-size:12.5px;color:#b03a1e;font-weight:650}
+  .dish-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+  .price{font-size:17px;font-weight:800}
+  .add{background:var(--brand);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:750}
+  .add:hover{background:var(--brand-dark)}
+  .add:disabled{background:#cbb9ac;cursor:not-allowed}
+  .stepper{display:inline-flex;align-items:center;gap:2px;background:var(--brand);border-radius:999px;color:#fff}
+  .stepper button{background:transparent;border:0;color:#fff;width:38px;height:40px;font-size:19px;font-weight:700}
+  .stepper b{min-width:20px;text-align:center}
+  .no-results{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted);margin-top:20px}
+  /* ---------- basket / checkout ---------- */
+  .panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+  @media(min-width:920px){.basket-wrap{position:sticky;top:76px}}
+  .panel h3{margin:0 0 2px;font-size:20px}
+  .panel .panel-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f4eade}
+  .line .nm{flex:1;font-size:14.5px}
+  .line .nm small{display:block;color:var(--muted)}
+  .mini-step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+  .mini-step button{background:#fff;border:0;width:30px;height:32px;font-size:16px;font-weight:700;color:var(--brand)}
+  .mini-step b{min-width:18px;text-align:center;font-size:14px}
+  .line .amt{font-weight:750;min-width:56px;text-align:right}
+  .empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:14.5px}
+  .free-note{background:var(--accent-soft);border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:650;color:#7c4a06;margin:14px 0 4px}
+  .free-bar{height:7px;background:#f3e2c6;border-radius:99px;margin-top:8px;overflow:hidden}
+  .free-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .totals{margin-top:14px;font-size:15px}
+  .totals div{display:flex;justify-content:space-between;padding:4px 0;color:#4c3a30}
+  .totals .grand{font-size:18px;font-weight:850;color:var(--ink);border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+  .form{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .form label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+  .form input,.form textarea,.form select{width:100%;padding:12px 13px;border:1px solid #ddd0c2;border-radius:12px;font-size:15px;background:#fffdfa;outline:none;font-family:inherit}
+  .form input:focus,.form textarea:focus,.form select:focus{border-color:var(--accent)}
+  .form .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .place{width:100%;margin-top:18px;background:var(--brand);color:#fff;border:0;border-radius:14px;padding:16px;font-size:16.5px;font-weight:800}
+  .place:hover{background:var(--brand-dark)}
+  .place:disabled{background:#cbb9ac;cursor:not-allowed}
+  .pay-note{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0}
+  .msg{margin-top:12px;font-size:14.5px;font-weight:650}
+  .msg.err{color:#b3261e}
+  /* ---------- mobile basket bar ---------- */
+  .mobile-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:none}
+  .mobile-bar button{width:100%;background:var(--brand);color:#fff;border:0;border-radius:16px;padding:16px 18px;font-size:16px;font-weight:800;display:flex;justify-content:space-between;box-shadow:0 8px 24px rgba(60,15,5,.35)}
+  @media(max-width:919px){.mobile-bar.show{display:block}}
+  /* ---------- confirmation ---------- */
+  .confirm{max-width:560px;margin:40px auto;padding:0 16px}
+  .confirm .panel{text-align:center;padding:36px 26px}
+  .tick{width:70px;height:70px;margin:0 auto 16px;border-radius:50%;background:#e6f4ea;color:var(--green);display:grid;place-items:center;font-size:36px;font-weight:800}
+  .confirm h3{font-family:Georgia,serif;font-size:29px;margin:0 0 8px}
+  .code{font-size:30px;font-weight:850;letter-spacing:.14em;background:var(--accent-soft);border-radius:14px;padding:14px;margin:18px 0}
+  .confirm p{color:var(--muted);line-height:1.55}
+  .again{background:var(--brand);color:#fff;border:0;border-radius:999px;padding:13px 28px;font-weight:750;margin-top:14px}
+  footer{border-top:1px solid var(--line);padding:26px 16px 40px;text-align:center;color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+
+<header class="topbar"><div class="topbar-in">
+  <div class="logo" aria-hidden="true">🍛</div>
+  <div>
+    <h1 id="shopName">Order Online</h1>
+    <div class="sub"><span class="open-dot" id="openDot"></span><span id="openText">Checking opening…</span></div>
+  </div>
+  <button class="basket-btn" id="basketBtn" type="button">
+    <span class="count" id="basketCount">0</span><span>Basket</span><span id="basketTotal">£0.00</span>
+  </button>
+</div></header>
+
+<div class="hero"><div class="hero-in">
+  <div class="kicker">Order online</div>
+  <h2 id="heroName">Spice Route Kitchen</h2>
+  <p>Tandoori grills, slow-cooked curries, fragrant biryanis and naan breads baked to order in the clay oven.</p>
+  <div class="chips" id="infoChips"></div>
+  <div class="toggle" role="tablist" aria-label="Collection or delivery">
+    <button type="button" id="tglCollection" class="on">Collection</button>
+    <button type="button" id="tglDelivery">Delivery</button>
+  </div>
+  <div class="eta" id="etaText"></div>
+</div></div>
+
+<div class="closed-banner" id="closedBanner" style="display:none"><div id="closedText"></div></div>
+
+<main class="layout" id="mainLayout">
+  <div>
+    <div class="tools">
+      <div class="search"><span aria-hidden="true">🔍</span>
+        <input id="search" type="search" placeholder="Search dishes…" aria-label="Search dishes">
+      </div>
+      <label class="veg-toggle"><input type="checkbox" id="vegOnly"> Vegetarian only</label>
+    </div>
+    <nav class="cats" id="catNav" aria-label="Menu categories"></nav>
+    <div id="menu"><div class="no-results">Loading menu…</div></div>
+  </div>
+
+  <aside class="basket-wrap" id="basketWrap">
+    <div class="panel">
+      <h3>Your order</h3>
+      <p class="panel-sub" id="orderTypeSub">Collection</p>
+      <div id="basketLines"><div class="empty">Your basket is empty.<br>Add something tasty from the menu.</div></div>
+      <div id="freeNote"></div>
+      <div class="totals" id="totals"></div>
+
+      <form class="form" id="checkoutForm" novalidate>
+        <label for="fName">Your name</label>
+        <input id="fName" autocomplete="name" placeholder="e.g. Alex Smith">
+        <label for="fPhone">Mobile number</label>
+        <input id="fPhone" type="tel" autocomplete="tel" placeholder="e.g. 07123 456789">
+        <div id="addressWrap" style="display:none">
+          <label for="fAddress">Delivery address</label>
+          <textarea id="fAddress" rows="2" autocomplete="street-address" placeholder="House number, street, postcode"></textarea>
+        </div>
+        <label for="fTime">Requested time</label>
+        <select id="fTime">
+          <option value="">As soon as possible</option>
+        </select>
+        <div class="hint" id="timeHint"></div>
+        <label for="fNotes">Notes for the kitchen <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+        <textarea id="fNotes" rows="2" placeholder="Allergies, spice level, anything else…"></textarea>
+        <button class="place" id="placeBtn" type="submit">Place order</button>
+        <p class="pay-note" id="payNote">Pay by cash or card on collection</p>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+    </div>
+  </aside>
+</main>
+
+<div class="confirm" id="confirmView" style="display:none">
+  <div class="panel">
+    <div class="tick">✓</div>
+    <h3>Order received</h3>
+    <p id="confirmText"></p>
+    <div class="code" id="confirmCode"></div>
+    <p id="confirmDetail"></p>
+    <button class="again" type="button" id="againBtn">Order something else</button>
+  </div>
+</div>
+
+<div class="mobile-bar" id="mobileBar">
+  <button type="button" id="mobileBarBtn"><span id="mobileBarLabel">View basket</span><span id="mobileBarTotal"></span></button>
+</div>
+
+<footer id="footer"></footer>
+
+<script>
+let menu = [], settings = {}, basket = {}, orderType = 'collection';
+try { basket = JSON.parse(localStorage.getItem('srk-basket') || '{}') || {}; } catch (e) { basket = {}; }
+
+const $ = id => document.getElementById(id);
+const fmt = n => '£' + Number(n || 0).toFixed(2);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPICE = ['', '🌶 Mild', '🌶🌶 Medium hot', '🌶🌶🌶 Hot'];
+const CAT_SUB = {
+  'Starters': 'Small plates to begin',
+  'Tandoori & Grill': 'From the clay oven, served sizzling',
+  'Curries': 'House classics — rice and breads sold separately',
+  'Biryani & Rice': 'Layered, fragrant, served with sauce or raita',
+  'Breads': 'Baked to order in the tandoor',
+  'Sides': 'The finishing touches',
+  'Desserts': 'Something sweet',
+  'Drinks': 'Chilled cans and lassi'
+};
+const isClosed = () => settings.acceptingOrders === false;
+
+function saveBasket(){ try { localStorage.setItem('srk-basket', JSON.stringify(basket)); } catch (e) {} }
+function basketLines(){
+  return Object.entries(basket)
+    .map(([id, qty]) => ({ item: menu.find(m => m.id === id), qty }))
+    .filter(l => l.item && l.qty > 0);
+}
+function totals(){
+  const subtotal = basketLines().reduce((s, l) => s + l.item.price * l.qty, 0);
+  const fee = orderType === 'delivery' && subtotal > 0 && subtotal < settings.freeDeliveryOver
+    ? settings.deliveryFee : 0;
+  return { subtotal, fee, total: subtotal + fee,
+           count: basketLines().reduce((s, l) => s + l.qty, 0) };
+}
+
+async function load(){
+  try {
+    const d = await (await fetch('/api/menu')).json();
+    menu = d.menu || []; settings = d.settings || {};
+  } catch (e) {
+    $('menu').innerHTML = '<div class="no-results">Sorry — the menu could not be loaded. Please refresh.</div>';
+    return;
+  }
+  // Drop basket items that are no longer on the menu
+  for (const id of Object.keys(basket)) if (!menu.find(m => m.id === id)) delete basket[id];
+  document.title = settings.shopName + ' — Order Online';
+  $('shopName').textContent = settings.shopName;
+  $('heroName').textContent = settings.shopName;
+  $('footer').textContent = settings.shopName + ' · Order online for collection or delivery · Pay on collection/delivery';
+  $('infoChips').innerHTML =
+    '<span class="chip">Minimum order ' + fmt(settings.minimumOrder) + '</span>' +
+    '<span class="chip">Delivery ' + fmt(settings.deliveryFee) + '</span>' +
+    '<span class="chip">Free delivery over ' + fmt(settings.freeDeliveryOver) + '</span>';
+  const closed = isClosed();
+  $('openDot').className = 'open-dot' + (closed ? ' closed' : '');
+  $('openText').textContent = closed ? 'Closed — not accepting orders' : 'Open — accepting orders';
+  $('closedBanner').style.display = closed ? 'block' : 'none';
+  $('closedText').textContent = closed ? (settings.closedMessage || 'We are closed right now.') : '';
+  buildTimes();
+  renderAll();
+}
+
+function buildTimes(){
+  const sel = $('fTime');
+  sel.innerHTML = '<option value="">As soon as possible</option>';
+  const now = new Date();
+  for (let i = 1; i <= 12; i++) {
+    const t = new Date(now.getTime() + i * 15 * 60000);
+    t.setMinutes(Math.round(t.getMinutes() / 15) * 15, 0, 0);
+    const label = t.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' });
+    const opt = document.createElement('option');
+    opt.value = label; opt.textContent = 'Around ' + label;
+    sel.appendChild(opt);
+  }
+}
+
+function categories(){
+  const seen = [];
+  for (const i of menu) if (!seen.includes(i.category)) seen.push(i.category);
+  return seen;
+}
+
+function renderMenu(){
+  const q = $('search').value.trim().toLowerCase();
+  const vegOnly = $('vegOnly').checked;
+  const cats = categories();
+  $('catNav').innerHTML = cats.map(c =>
+    '<a href="#cat-' + esc(c.replace(/[^a-z0-9]+/gi, '-')) + '">' + esc(c) + '</a>').join('');
+  let html = '', shown = 0;
+  for (const cat of cats) {
+    const items = menu.filter(i => i.category === cat
+      && (!vegOnly || i.veg)
+      && (!q || (i.name + ' ' + (i.description || '')).toLowerCase().includes(q)));
+    if (!items.length) continue;
+    shown += items.length;
+    html += '<section class="cat" id="cat-' + esc(cat.replace(/[^a-z0-9]+/gi, '-')) + '">'
+      + '<h3>' + esc(cat) + '</h3>'
+      + (CAT_SUB[cat] ? '<p class="cat-sub">' + esc(CAT_SUB[cat]) + '</p>' : '')
+      + '<div class="grid">' + items.map(dishCard).join('') + '</div></section>';
+  }
+  $('menu').innerHTML = shown ? html
+    : '<div class="no-results">No dishes match your search. Try something else.</div>';
+}
+
+function dishCard(i){
+  const qty = basket[i.id] || 0;
+  const control = qty > 0
+    ? '<span class="stepper"><button type="button" data-dec="' + esc(i.id) + '" aria-label="Remove one">−</button>'
+      + '<b>' + qty + '</b>'
+      + '<button type="button" data-inc="' + esc(i.id) + '" aria-label="Add one more">+</button></span>'
+    : '<button type="button" class="add" data-inc="' + esc(i.id) + '"' + (isClosed() ? ' disabled' : '') + '>Add</button>';
+  return '<article class="dish">'
+    + '<div class="dish-top">'
+    +   (i.veg ? '<span class="veg-mark" title="Vegetarian"><i></i></span>' : '')
+    +   '<h4>' + esc(i.name) + '</h4>'
+    +   (i.popular ? '<span class="badge">★ Popular</span>' : '')
+    + '</div>'
+    + (i.description ? '<p>' + esc(i.description) + '</p>' : '<p></p>')
+    + (i.spice ? '<div class="spice">' + SPICE[Math.min(3, i.spice)] + '</div>' : '')
+    + '<div class="dish-foot"><span class="price">' + fmt(i.price) + '</span>' + control + '</div>'
+    + '</article>';
+}
+
+function renderBasket(){
+  const lines = basketLines();
+  const t = totals();
+  $('basketCount').textContent = t.count;
+  $('basketTotal').textContent = fmt(t.total);
+  $('orderTypeSub').textContent = orderType === 'delivery' ? 'Delivery' : 'Collection';
+  $('basketLines').innerHTML = lines.length ? lines.map(l =>
+      '<div class="line"><div class="nm">' + esc(l.item.name)
+      + '<small>' + fmt(l.item.price) + ' each</small></div>'
+      + '<span class="mini-step"><button type="button" data-dec="' + esc(l.item.id) + '">−</button><b>' + l.qty + '</b>'
+      + '<button type="button" data-inc="' + esc(l.item.id) + '">+</button></span>'
+      + '<span class="amt">' + fmt(l.item.price * l.qty) + '</span></div>').join('')
+    : '<div class="empty">Your basket is empty.<br>Add something tasty from the menu.</div>';
+
+  if (orderType === 'delivery' && t.subtotal > 0 && t.subtotal < settings.freeDeliveryOver) {
+    const away = settings.freeDeliveryOver - t.subtotal;
+    const pct = Math.min(100, Math.round(t.subtotal / settings.freeDeliveryOver * 100));
+    $('freeNote').innerHTML = '<div class="free-note">Add ' + fmt(away) + ' more for free delivery'
+      + '<div class="free-bar"><i style="width:' + pct + '%"></i></div></div>';
+  } else if (orderType === 'delivery' && t.subtotal >= settings.freeDeliveryOver) {
+    $('freeNote').innerHTML = '<div class="free-note">✓ You have free delivery</div>';
+  } else $('freeNote').innerHTML = '';
+
+  $('totals').innerHTML = lines.length
+    ? '<div><span>Subtotal</span><span>' + fmt(t.subtotal) + '</span></div>'
+      + '<div><span>' + (orderType === 'delivery' ? 'Delivery' : 'Collection') + '</span><span>'
+      + (orderType === 'delivery' ? (t.fee ? fmt(t.fee) : 'Free') : 'Free') + '</span></div>'
+      + '<div class="grand"><span>Total</span><span>' + fmt(t.total) + '</span></div>'
+    : '';
+
+  const btn = $('placeBtn');
+  if (isClosed()) { btn.disabled = true; btn.textContent = 'Ordering paused'; }
+  else if (!lines.length) { btn.disabled = true; btn.textContent = 'Add items to order'; }
+  else if (t.subtotal < settings.minimumOrder) {
+    btn.disabled = true;
+    btn.textContent = 'Minimum order ' + fmt(settings.minimumOrder) + ' — add ' + fmt(settings.minimumOrder - t.subtotal) + ' more';
+  } else { btn.disabled = false; btn.textContent = 'Place order · ' + fmt(t.total); }
+  $('payNote').textContent = 'Pay by cash or card on ' + orderType;
+
+  const bar = $('mobileBar');
+  bar.className = 'mobile-bar' + (t.count ? ' show' : '');
+  $('mobileBarLabel').textContent = 'View basket (' + t.count + ')';
+  $('mobileBarTotal').textContent = fmt(t.total);
+}
+
+function renderType(){
+  $('tglCollection').className = orderType === 'collection' ? 'on' : '';
+  $('tglDelivery').className = orderType === 'delivery' ? 'on' : '';
+  $('addressWrap').style.display = orderType === 'delivery' ? 'block' : 'none';
+  $('etaText').textContent = orderType === 'delivery'
+    ? 'Delivered to your door · ' + fmt(settings.deliveryFee) + ' delivery, free over ' + fmt(settings.freeDeliveryOver)
+    : 'Collect from the shop · usually ready in 20–30 minutes';
+  $('timeHint').textContent = orderType === 'delivery'
+    ? 'We will aim to deliver around your chosen time.'
+    : 'We will aim to have it ready for collection around your chosen time.';
+}
+function renderAll(){ renderType(); renderMenu(); renderBasket(); }
+
+function changeQty(id, delta){
+  basket[id] = Math.max(0, (basket[id] || 0) + delta);
+  if (!basket[id]) delete basket[id];
+  saveBasket(); renderMenu(); renderBasket();
+}
+document.addEventListener('click', e => {
+  const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
+  if (inc) changeQty(inc.dataset.inc, 1);
+  else if (dec) changeQty(dec.dataset.dec, -1);
+});
+$('search').addEventListener('input', renderMenu);
+$('vegOnly').addEventListener('change', renderMenu);
+$('tglCollection').addEventListener('click', () => { orderType = 'collection'; renderType(); renderBasket(); });
+$('tglDelivery').addEventListener('click', () => { orderType = 'delivery'; renderType(); renderBasket(); });
+const goBasket = () => $('basketWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+$('basketBtn').addEventListener('click', goBasket);
+$('mobileBarBtn').addEventListener('click', goBasket);
+$('againBtn').addEventListener('click', () => {
+  $('confirmView').style.display = 'none';
+  $('mainLayout').style.display = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+$('checkoutForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('msg'); msg.className = 'msg'; msg.textContent = '';
+  const name = $('fName').value.trim(), phone = $('fPhone').value.trim();
+  const address = $('fAddress').value.trim();
+  const fail = text => { msg.className = 'msg err'; msg.textContent = text; };
+  if (!name) return fail('Please add your name.');
+  if (phone.replace(/\D/g, '').length < 7) return fail('Please add a valid mobile number.');
+  if (orderType === 'delivery' && !address) return fail('Please add your delivery address.');
+  const btn = $('placeBtn');
+  btn.disabled = true; btn.textContent = 'Placing your order…';
+  try {
+    const r = await fetch('/api/orders', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: basketLines().map(l => ({ id: l.item.id, qty: l.qty })),
+        type: orderType, name, phone, address,
+        requestedTime: $('fTime').value, notes: $('fNotes').value.trim()
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { fail(d.error || 'Something went wrong — please try again.'); renderBasket(); return; }
+    basket = {}; saveBasket();
+    $('confirmText').textContent = 'Thank you, ' + name.split(' ')[0] + '. Your order is with the kitchen.';
+    $('confirmCode').textContent = d.id;
+    $('confirmDetail').textContent =
+      (orderType === 'delivery' ? 'Delivery' : 'Collection')
+      + ($('fTime').value ? ' around ' + $('fTime').value : ' as soon as possible')
+      + ' · Total ' + fmt(d.total) + ' · Pay by cash or card on ' + orderType + '.'
+      + ' Please quote your order code if you call us.';
+    $('mainLayout').style.display = 'none';
+    $('mobileBar').className = 'mobile-bar';
+    $('confirmView').style.display = 'block';
+    window.scrollTo({ top: 0 });
+    renderMenu(); renderBasket();
+  } catch (err) {
+    fail('Could not reach the kitchen — check your connection and try again.');
+    renderBasket();
+  }
+});
+
+load();
+</script>
+</body>
+</html>

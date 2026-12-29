@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitchen Screen</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f4f4f4;color:#222}
+  main{max-width:820px;margin:auto;padding:16px}
+  .card{background:#fff;border-radius:12px;padding:16px;margin:12px 0}
+  button{background:#7a1f1f;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;margin:2px}
+  button.secondary{background:#444}
+  input{padding:10px;border:1px solid #ccc;border-radius:8px}
+  #toolbar,#editor{display:none}
+  #editor label{display:block;margin:8px 0 2px;font-size:14px}
+  #editor input[type=text],#editor input[type=number]{width:100%;box-sizing:border-box;margin:2px 0 8px}
+  .menuRow{border:1px solid #e3e3e3;border-radius:10px;padding:10px;margin:10px 0}
+  .menuRow .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #receipt{display:none}
+  @media print{
+    @page{size:80mm auto;margin:4mm}
+    body{background:#fff}
+    main{display:none}
+    #receipt{display:block;width:72mm;margin:0 auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;color:#000}
+    #receipt h1{font-size:18px;text-align:center;margin:0 0 4px}
+    #receipt .centre{text-align:center}
+    #receipt .rule{border-top:1px dashed #000;margin:8px 0}
+    #receipt .row{display:flex;justify-content:space-between;gap:12px}
+    #receipt .big{font-size:16px;font-weight:700}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kitchen screen</h1>
+  <div class="card" id="login">
+    <label>Admin password</label><br>
+    <input type="password" id="pw"> <button onclick="login()">Log in</button>
+    <p id="msg"></p>
+  </div>
+  <div class="card" id="toolbar">
+    <p><b>Ordering:</b> <span id="openStatus">checking…</span>
+    <button id="openToggle" onclick="toggleOpen()">Pause ordering</button></p>
+    <p>Pause when you are closed or too busy — customers can still see the menu, but no order can come in until you resume. The message they see is set under Shop &amp; menu settings.</p>
+    <hr>
+    <label><input type="checkbox" id="autoPrint"> Auto-print new orders</label>
+    <p>Keep this screen open on the till/kitchen computer. For silent printing, set the receipt printer as default and use Chrome kiosk printing; otherwise the browser print box will appear.</p>
+    <hr>
+    <p><b>Epson printer (Server Direct Print):</b> <span id="printerStatus">checking…</span></p>
+    <button class="secondary" onclick="sendTestPrint()">Send test print</button>
+    <span id="testPrintMsg"></span>
+    <p>The printer fetches orders from the server by itself over the internet — no kitchen computer needs to stay on. If it shows as not seen, check the printer is online and its Server Direct Print URL points at this server.</p>
+  </div>
+  <div class="card" id="editor">
+    <h2>Shop &amp; menu settings</h2>
+    <p>Change the shop name, prices and menu here — no code needed. Customers see the changes straight away.</p>
+    <label>Shop name</label><input type="text" id="setShopName">
+    <label>Delivery fee (£)</label><input type="number" step="0.01" min="0" id="setDeliveryFee">
+    <label>Free delivery over (£)</label><input type="number" step="0.01" min="0" id="setFreeDeliveryOver">
+    <label>Minimum order (£)</label><input type="number" step="0.01" min="0" id="setMinimumOrder">
+    <label><input type="checkbox" id="setAcceptingOrders"> Accepting orders now</label>
+    <label>Message shown when paused/closed</label><input type="text" id="setClosedMessage" maxlength="200">
+    <h3>Menu items</h3>
+    <div id="menuRows"></div>
+    <button class="secondary" onclick="addMenuRow()">+ Add item</button>
+    <button onclick="saveEditor()">Save shop &amp; menu</button>
+    <span id="editorMsg"></span>
+  </div>
+  <div id="orders"></div>
+</main>
+<section id="receipt" aria-hidden="true"></section>
+<script>
+const fmt = n => '£' + Number(n || 0).toFixed(2);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let orders = [];
+let shopName = 'Takeaway';
+let seenOrderIds = null;
+const autoPrintBox = document.getElementById('autoPrint');
+autoPrintBox.checked = localStorage.getItem('autoPrintOrders') === '1';
+autoPrintBox.addEventListener('change', () => localStorage.setItem('autoPrintOrders', autoPrintBox.checked ? '1' : '0'));
+
+async function login(){
+  const r = await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});
+  if(r.ok){
+    document.getElementById('login').style.display='none';
+    document.getElementById('toolbar').style.display='block';
+    try{ const m = await (await fetch('/api/menu')).json(); shopName = m.settings?.shopName || shopName; }catch(e){}
+    document.getElementById('editor').style.display='block'; loadEditor();
+    load(); setInterval(load,15000);
+    loadPrinter(); setInterval(loadPrinter,5000);
+  } else {
+    document.getElementById('msg').textContent='Wrong password.';
+  }
+}
+
+async function load(){
+  const r = await fetch('/api/admin/orders');
+  if(!r.ok) return;
+  orders = await r.json();
+  const currentIds = new Set(orders.map(o => o.id));
+  if(seenOrderIds && autoPrintBox.checked){
+    const fresh = orders.filter(o => o.status === 'new' && !seenOrderIds.has(o.id)).reverse();
+    for(const order of fresh) printOrder(order.id);
+  }
+  seenOrderIds = currentIds;
+  document.getElementById('orders').innerHTML = orders.length ? orders.map(o => `
+    <div class="card">
+      <b>${esc(o.id)}</b> · ${esc(o.status)} · ${esc(o.type)}<br>
+      ${esc(o.name)} · ${esc(o.phone)}${o.address ? '<br>' + esc(o.address) : ''}${o.requestedTime ? '<br>⏰ Requested: ' + esc(o.requestedTime) : ''}<br>
+      ${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join('<br>')}<br>
+      <b>Total ${fmt(o.total)}</b>${o.notes ? '<br>Notes: ' + esc(o.notes) : ''}<br>
+      ${o.printedAt ? '🖨 Printed ' + esc(new Date(o.printedAt).toLocaleTimeString('en-GB')) : '🖨 Waiting for printer'}<br>
+      <button class="secondary" onclick="printOrder('${esc(o.id)}')">Print receipt</button>
+      ${['preparing','ready','completed','cancelled'].map(s => `<button onclick="setStatus('${esc(o.id)}','${s}')">${s}</button>`).join('')}
+    </div>`).join('') : '<div class="card">No orders yet.</div>';
+}
+
+function printOrder(id){
+  const o = orders.find(x => x.id === id);
+  if(!o) return;
+  const when = o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB') : '';
+  document.getElementById('receipt').innerHTML = `
+    <h1>${esc(shopName)}</h1>
+    <div class="centre">${esc(o.type.toUpperCase())} ORDER</div>
+    <div class="centre big">#${esc(o.id)}</div>
+    <div class="centre">${esc(when)}</div>
+    <div class="rule"></div>
+    <div>${esc(o.name)}</div>
+    <div>${esc(o.phone)}</div>
+    ${o.address ? `<div>${esc(o.address)}</div>` : ''}
+    ${o.requestedTime ? `<div>Requested: ${esc(o.requestedTime)}</div>` : ''}
+    <div class="rule"></div>
+    ${o.items.map(i => `<div class="row"><span>${i.qty} × ${esc(i.name)}</span><span>${fmt(i.price * i.qty)}</span></div>`).join('')}
+    <div class="rule"></div>
+    <div class="row"><span>Subtotal</span><span>${fmt(o.subtotal)}</span></div>
+    <div class="row"><span>Delivery</span><span>${fmt(o.deliveryFee)}</span></div>
+    <div class="row big"><span>Total</span><span>${fmt(o.total)}</span></div>
+    <div>Payment: pay on ${o.type === 'delivery' ? 'delivery' : 'collection'}</div>
+    ${o.notes ? `<div class="rule"></div><div>Notes: ${esc(o.notes)}</div>` : ''}
+    <div class="rule"></div>
+    <div class="centre">Thank you</div>`;
+  window.print();
+}
+
+let editorMenu = [];
+let currentSettings = null;
+function showOpenStatus(){
+  const open = !currentSettings || currentSettings.acceptingOrders !== false;
+  document.getElementById('openStatus').textContent = open ? '🟢 open — accepting orders' : '🔴 paused — customers cannot order';
+  document.getElementById('openToggle').textContent = open ? 'Pause ordering' : 'Resume ordering';
+}
+async function toggleOpen(){
+  if(!currentSettings) return;
+  const settings = { ...currentSettings, acceptingOrders: currentSettings.acceptingOrders === false };
+  const r = await fetch('/api/admin/menu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({settings})});
+  if(r.ok){ currentSettings = (await r.json()).settings; showOpenStatus(); loadEditor(); }
+}
+async function loadEditor(){
+  const r = await fetch('/api/admin/menu'); if(!r.ok) return;
+  const d = await r.json();
+  currentSettings = d.settings; showOpenStatus();
+  document.getElementById('setShopName').value = d.settings.shopName || '';
+  document.getElementById('setDeliveryFee').value = d.settings.deliveryFee;
+  document.getElementById('setFreeDeliveryOver').value = d.settings.freeDeliveryOver;
+  document.getElementById('setMinimumOrder').value = d.settings.minimumOrder;
+  document.getElementById('setAcceptingOrders').checked = d.settings.acceptingOrders !== false;
+  document.getElementById('setClosedMessage').value = d.settings.closedMessage || '';
+  editorMenu = d.menu; renderMenuRows();
+}
+function renderMenuRows(){
+  document.getElementById('menuRows').innerHTML = editorMenu.map((i,idx) => `
+    <div class="menuRow" data-idx="${idx}">
+      <div class="grid">
+        <div><label>Name</label><input type="text" class="mName" value="${esc(i.name)}"></div>
+        <div><label>Category</label><input type="text" class="mCategory" value="${esc(i.category||'')}"></div>
+        <div><label>Price (£)</label><input type="number" step="0.01" min="0" class="mPrice" value="${Number(i.price).toFixed(2)}"></div>
+        <div><label>Description</label><input type="text" class="mDesc" value="${esc(i.description||'')}"></div>
+      </div>
+      <label><input type="checkbox" class="mAvailable" ${i.available?'checked':''}> Available to order</label>
+      <label><input type="checkbox" class="mVeg" ${i.veg?'checked':''}> Vegetarian</label>
+      <label><input type="checkbox" class="mPopular" ${i.popular?'checked':''}> Popular badge</label>
+      <label>Spice level
+        <select class="mSpice">
+          <option value="0" ${!i.spice?'selected':''}>Not spicy</option>
+          <option value="1" ${i.spice===1?'selected':''}>🌶 Mild</option>
+          <option value="2" ${i.spice===2?'selected':''}>🌶🌶 Medium hot</option>
+          <option value="3" ${i.spice===3?'selected':''}>🌶🌶🌶 Hot</option>
+        </select></label>
+      <button class="secondary" onclick="removeMenuRow(${idx})">Remove item</button>
+    </div>`).join('');
+}
+function collectMenu(){
+  return [...document.querySelectorAll('.menuRow')].map((row,idx) => ({
+    id: editorMenu[idx]?.id || ('m' + Date.now() + idx),
+    name: row.querySelector('.mName').value.trim(),
+    category: row.querySelector('.mCategory').value.trim(),
+    price: parseFloat(row.querySelector('.mPrice').value) || 0,
+    description: row.querySelector('.mDesc').value.trim(),
+    available: row.querySelector('.mAvailable').checked,
+    veg: row.querySelector('.mVeg').checked,
+    popular: row.querySelector('.mPopular').checked,
+    spice: parseInt(row.querySelector('.mSpice').value) || 0
+  })).filter(i => i.name);
+}
+function addMenuRow(){ editorMenu = collectMenu(); editorMenu.push({id:'m'+Date.now(),name:'',category:'Mains',price:0,description:'',available:true}); renderMenuRows(); }
+function removeMenuRow(idx){ editorMenu = collectMenu(); editorMenu.splice(idx,1); renderMenuRows(); }
+async function saveEditor(){
+  const body = {
+    settings: {
+      shopName: document.getElementById('setShopName').value.trim() || 'Takeaway',
+      deliveryFee: parseFloat(document.getElementById('setDeliveryFee').value) || 0,
+      freeDeliveryOver: parseFloat(document.getElementById('setFreeDeliveryOver').value) || 0,
+      minimumOrder: parseFloat(document.getElementById('setMinimumOrder').value) || 0,
+      acceptingOrders: document.getElementById('setAcceptingOrders').checked,
+      closedMessage: document.getElementById('setClosedMessage').value.trim()
+    },
+    menu: collectMenu()
+  };
+  const r = await fetch('/api/admin/menu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  document.getElementById('editorMsg').textContent = r.ok ? 'Saved ✅ Customers see this now.' : 'Could not save — check the prices.';
+  if(r.ok){ shopName = body.settings.shopName; loadEditor(); }
+}
+
+async function loadPrinter(){
+  try{
+    const r = await fetch('/api/admin/printer');
+    if(!r.ok) return;
+    const p = await r.json();
+    const el = document.getElementById('printerStatus');
+    if(!p.configured) el.textContent = 'not set up yet (PRINTER_KEY is not set on the server)';
+    else if(p.online) el.textContent = '🟢 online — last checked in ' + new Date(p.lastSeenAt).toLocaleTimeString('en-GB');
+    else if(p.lastSeenAt) el.textContent = '🔴 not seen since ' + new Date(p.lastSeenAt).toLocaleString('en-GB');
+    else el.textContent = '🔴 never seen yet — the printer has not reached this server';
+    const t = p.testPrint;
+    if(t) document.getElementById('testPrintMsg').textContent =
+      t.printedAt ? 'Test print confirmed ' + new Date(t.printedAt).toLocaleTimeString('en-GB') + ' ✅'
+      : t.printQueuedAt ? 'Test print sent to printer, waiting for confirmation…'
+      : 'Test print queued — it will print when the printer next checks in.';
+  }catch(e){}
+}
+
+async function sendTestPrint(){
+  const r = await fetch('/api/admin/test-print',{method:'POST'});
+  const b = await r.json().catch(() => ({}));
+  document.getElementById('testPrintMsg').textContent = r.ok
+    ? 'Test print queued — watch the printer.'
+    : (b.error || 'Could not queue the test print.');
+  loadPrinter();
+}
+
+async function setStatus(id,status){
+  await fetch('/api/admin/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,status})});
+  load();
+}
+</script>
+</body>
+</html>
