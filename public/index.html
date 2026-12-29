@@ -7,7 +7,7 @@
 <meta name="description" content="Order online for collection or delivery. Tandoori grills, curries, biryanis and fresh naan breads.">
 <style>
   :root{
-    --ink:#221612; --muted:#7a6a61; --bg:#faf6f0; --card:#fff; --line:#eee2d6;
+    --ink:#221612; --muted:#7a6a61; --bg:#faf3e8; --card:#fff; --line:#eee2d6;
     --brand:#7a1f1f; --brand-dark:#5c1515; --accent:#e8a13a; --accent-soft:#fdf0dc;
     --green:#1e7d32; --radius:16px; --shadow:0 2px 10px rgba(60,30,10,.07);
   }
@@ -27,20 +27,19 @@
   .basket-btn .count{background:#fff;color:var(--brand);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:13px;padding:0 6px}
   /* ---------- hero ---------- */
   .hero{background:
-      radial-gradient(900px 340px at 85% -60px,rgba(232,161,58,.45),transparent 60%),
-      radial-gradient(700px 300px at -10% 120%,rgba(163,59,31,.55),transparent 60%),
-      linear-gradient(150deg,#3d0f0f,#7a1f1f 55%,#93301c);
-    color:#fff}
-  .hero-in{max-width:1120px;margin:auto;padding:38px 16px 30px}
-  .hero .kicker{letter-spacing:.18em;font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase}
-  .hero h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,54px);margin:8px 0 6px;line-height:1.05;font-weight:600}
-  .hero p{margin:0;color:#f3ddd2;max-width:560px;font-size:16px;line-height:1.45}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-  .chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600}
-  .toggle{display:inline-flex;background:rgba(0,0,0,.28);border-radius:999px;padding:4px;margin-top:20px}
-  .toggle button{border:0;background:transparent;color:#f3ddd2;padding:10px 26px;border-radius:999px;font-weight:700;font-size:15px}
-  .toggle button.on{background:#fff;color:var(--brand)}
-  .eta{margin-top:10px;font-size:13.5px;color:#f3ddd2}
+      linear-gradient(100deg,rgba(18,10,6,.88) 0%,rgba(18,10,6,.72) 55%,rgba(18,10,6,.45) 100%),
+      url('/images/hero.webp') center/cover no-repeat #17100b;
+    color:#fff8ee}
+  .hero-in{max-width:1120px;margin:auto;padding:44px 16px 34px}
+  .hero .kicker{display:inline-block;background:#f5a623;color:#2a1600;letter-spacing:.14em;font-size:12px;font-weight:850;text-transform:uppercase;border-radius:999px;padding:7px 14px}
+  .hero h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(42px,7vw,64px);margin:16px 0 10px;line-height:1.02;font-weight:600;color:#fff8ee;max-width:640px}
+  .hero p{margin:0;color:#f7ead9;max-width:560px;font-size:17px;line-height:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px}
+  .chip{font-size:14.5px;font-weight:600;color:#fff8ee;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .toggle{display:flex;background:#fdf6ec;border-radius:999px;padding:5px;margin-top:24px;width:100%;max-width:640px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .toggle button{flex:1;border:0;background:transparent;color:#8a6a55;padding:15px 10px;border-radius:999px;font-weight:750;font-size:16px;white-space:nowrap}
+  .toggle button.on{background:var(--brand);color:#fff}
+  .eta{margin-top:12px;font-size:13.5px;color:#f7ead9}
   /* ---------- closed banner ---------- */
   .closed-banner{max-width:1120px;margin:16px auto 0;padding:0 16px}
   .closed-banner div{background:var(--brand);color:#fff;border-radius:var(--radius);padding:16px 18px;font-weight:700;font-size:16px}
@@ -48,22 +47,22 @@
   .layout{max-width:1120px;margin:auto;padding:18px 16px 110px;display:grid;grid-template-columns:1fr;gap:22px}
   @media(min-width:920px){.layout{grid-template-columns:minmax(0,1fr) 370px;padding-bottom:60px}}
   /* ---------- search + categories ---------- */
-  .tools{display:flex;gap:10px;flex-wrap:wrap}
-  .search{flex:1;min-width:200px;position:relative}
+  .tools{display:flex;gap:10px;flex-wrap:nowrap}
+  .search{flex:1 1 auto;min-width:0;position:relative}
   .search input{width:100%;padding:13px 14px 13px 42px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:15px;outline:none}
   .search input:focus{border-color:var(--accent)}
   .search span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted)}
-  .veg-toggle{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:0 16px;font-weight:600;font-size:14px;min-height:47px}
+  .veg-toggle{flex:none;display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:0 14px;font-weight:600;font-size:14px;min-height:47px;white-space:nowrap}
   .veg-toggle input{width:18px;height:18px;accent-color:var(--green)}
   .cats{position:sticky;top:59px;z-index:30;background:var(--bg);padding:12px 0 8px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
   .cats::-webkit-scrollbar{display:none}
-  .cats a{flex:none;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:650;font-size:14px}
+  .cats a{flex:none;text-decoration:none;color:var(--ink);background:#fffdf8;border:1px solid #e8dcc8;border-radius:999px;padding:11px 18px;font-weight:650;font-size:14.5px}
   .cats a:hover,.cats a.on{background:var(--brand);color:#fff;border-color:var(--brand)}
   /* ---------- menu ---------- */
   section.cat{scroll-margin-top:125px;margin-top:26px}
   section.cat h3{font-family:Georgia,serif;font-size:25px;margin:0 0 4px;font-weight:600}
   section.cat .cat-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
-  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
   .dish{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
   .dish-top{display:flex;align-items:flex-start;gap:8px}
@@ -82,6 +81,19 @@
   .stepper button{background:transparent;border:0;color:#fff;width:38px;height:40px;font-size:19px;font-weight:700}
   .stepper b{min-width:20px;text-align:center}
   .no-results{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted);margin-top:20px}
+  .dish-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .dish-row{display:flex;gap:12px;min-width:0}
+  .dish-img{flex:none;width:88px;height:88px;object-fit:cover;border-radius:12px}
+  /* ---------- most loved ---------- */
+  .loved{margin-top:24px;min-width:0}
+  .loved h3{font-family:Georgia,serif;font-size:28px;margin:0 0 12px;font-weight:600}
+  .loved-row{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .loved-row::-webkit-scrollbar{display:none}
+  .loved-card{flex:0 0 238px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .loved-card img{width:100%;height:138px;object-fit:cover;display:block}
+  .loved-in{padding:12px 14px 14px}
+  .loved-in h4{margin:0 0 4px;font-size:16px;line-height:1.25}
+  .loved-in p{margin:0;color:var(--muted);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   /* ---------- basket / checkout ---------- */
   .panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
   @media(min-width:920px){.basket-wrap{position:sticky;top:76px}}
@@ -133,17 +145,21 @@
     .topbar h1{font-size:15px;white-space:nowrap}
     .topbar .sub{font-size:11px;white-space:nowrap}
     .basket-btn{padding:9px 12px;gap:6px;font-size:14px}
-    .hero-in{padding:24px 16px 22px}
-    .hero h2{font-size:34px}
+    .hero-in{padding:30px 16px 26px}
+    .hero h2{font-size:44px}
     .hero p{font-size:15px}
     .chips{margin-top:14px}
     .chip{font-size:12.5px;padding:6px 11px}
-    .toggle{display:flex;width:100%;max-width:340px;margin-top:16px}
-    .toggle button{flex:1;padding:10px 8px}
+    .toggle{max-width:none;margin-top:20px}
+    .toggle button{padding:14px 6px;font-size:15px}
     .layout{padding:14px 12px 110px}
-    .tools{flex-direction:column;flex-wrap:nowrap}
-    .search{min-width:0;width:100%}
-    .veg-toggle{justify-content:center;width:100%}
+    .tools{flex-direction:row;flex-wrap:nowrap}
+    .search{min-width:0}
+    .veg-toggle{padding:0 11px;font-size:13px}
+    .veg-toggle input{width:16px;height:16px}
+    .loved-row{margin:0 -12px;padding-left:12px;padding-right:12px}
+    .loved-card{flex-basis:72vw;max-width:280px}
+    .dish-img{width:76px;height:76px}
     .cats{top:51px;margin:0 -12px;padding:10px 12px 8px}
     section.cat{scroll-margin-top:112px;margin-top:20px}
     .dish{padding:14px}
@@ -172,13 +188,13 @@
 </div></header>
 
 <div class="hero"><div class="hero-in">
-  <div class="kicker">Order online</div>
+  <div class="kicker">Demo menu</div>
   <h2 id="heroName">Spice Route Kitchen</h2>
-  <p>Tandoori grills, slow-cooked curries, fragrant biryanis and naan breads baked to order in the clay oven.</p>
+  <p>Tandoori-fired grills, slow-cooked curries and biryanis, made to order.</p>
   <div class="chips" id="infoChips"></div>
   <div class="toggle" role="tablist" aria-label="Collection or delivery">
-    <button type="button" id="tglCollection" class="on">Collection</button>
-    <button type="button" id="tglDelivery">Delivery</button>
+    <button type="button" id="tglCollection" class="on">🥡 Collection</button>
+    <button type="button" id="tglDelivery">🛵 Delivery</button>
   </div>
   <div class="eta" id="etaText"></div>
 </div></div>
@@ -194,6 +210,7 @@
       <label class="veg-toggle"><input type="checkbox" id="vegOnly"> Vegetarian only</label>
     </div>
     <nav class="cats" id="catNav" aria-label="Menu categories"></nav>
+    <div id="mostLoved"></div>
     <div id="menu"><div class="no-results">Loading menu…</div></div>
   </div>
 
@@ -295,11 +312,11 @@ async function load(){
   $('shopName').textContent = settings.shopName;
   $('heroName').textContent = settings.shopName;
   $('footer').textContent = settings.shopName + ' · Order online for collection or delivery · Pay on collection/delivery';
-  $('infoChips').innerHTML =
-    '<span class="chip">Minimum order ' + fmt(settings.minimumOrder) + '</span>' +
-    '<span class="chip">Delivery ' + fmt(settings.deliveryFee) + '</span>' +
-    '<span class="chip">Free delivery over ' + fmt(settings.freeDeliveryOver) + '</span>';
   const closed = isClosed();
+  $('infoChips').innerHTML =
+    '<span class="chip">🕐 ' + (closed ? 'Closed — not accepting orders' : 'Open — accepting orders') + '</span>' +
+    '<span class="chip">🥡 Collection ~20 min</span>' +
+    '<span class="chip">🛵 Delivery ~45 min · free over ' + fmt(settings.freeDeliveryOver) + '</span>';
   $('openDot').className = 'open-dot' + (closed ? ' closed' : '');
   $('openText').textContent = closed ? 'Closed — not accepting orders' : 'Open — accepting orders';
   $('closedBanner').style.display = closed ? 'block' : 'none';
@@ -346,18 +363,46 @@ function renderMenu(){
       + (CAT_SUB[cat] ? '<p class="cat-sub">' + esc(CAT_SUB[cat]) + '</p>' : '')
       + '<div class="grid">' + items.map(dishCard).join('') + '</div></section>';
   }
+  renderMostLoved(!q && !vegOnly);
   $('menu').innerHTML = shown ? html
     : '<div class="no-results">No dishes match your search. Try something else.</div>';
 }
 
-function dishCard(i){
+function photoFor(i){
+  const n = i.name.toLowerCase();
+  if (n.includes('bhaji')) return '/images/bhaji.webp';
+  if (n.includes('samosa')) return '/images/samosa.jpg';
+  if (n.includes('biryani') || n.includes('rice')) return '/images/biryani.webp';
+  if (n.includes('naan') || n.includes('chapati')) return '/images/naan.jpg';
+  if (n.includes('rogan') || n.includes('bhuna') || n.includes('madras')) return '/images/rogan-josh.webp';
+  if (n.includes('saag') || n.includes('paneer') || n.includes('dal') || n.includes('vegetable curry') || n.includes('bombay')) return '/images/saag-paneer.jpg';
+  if (n.includes('tikka masala') || n.includes('butter chicken') || n.includes('korma') || n.includes('prawn')) return '/images/tikka-masala.webp';
+  if (i.category === 'Tandoori & Grill' || n.includes('tikka') || n.includes('kebab') || n.includes('chops')) return '/images/tandoori.webp';
+  return '';
+}
+function addControl(i){
   const qty = basket[i.id] || 0;
-  const control = qty > 0
+  return qty > 0
     ? '<span class="stepper"><button type="button" data-dec="' + esc(i.id) + '" aria-label="Remove one">−</button>'
       + '<b>' + qty + '</b>'
       + '<button type="button" data-inc="' + esc(i.id) + '" aria-label="Add one more">+</button></span>'
     : '<button type="button" class="add" data-inc="' + esc(i.id) + '"' + (isClosed() ? ' disabled' : '') + '>Add</button>';
-  return '<article class="dish">'
+}
+function renderMostLoved(show){
+  const loved = show ? menu.filter(i => i.popular && photoFor(i)).slice(0, 6) : [];
+  $('mostLoved').innerHTML = loved.length
+    ? '<section class="loved"><h3>Most loved</h3><div class="loved-row">'
+      + loved.map(i => '<article class="loved-card"><img src="' + photoFor(i) + '" alt="' + esc(i.name) + '" loading="lazy">'
+        + '<div class="loved-in"><h4>' + esc(i.name) + '</h4>'
+        + (i.description ? '<p>' + esc(i.description) + '</p>' : '')
+        + '<div class="dish-foot"><span class="price">' + fmt(i.price) + '</span>' + addControl(i) + '</div>'
+        + '</div></article>').join('')
+      + '</div></section>'
+    : '';
+}
+function dishCard(i){
+  const photo = photoFor(i);
+  return '<article class="dish"><div class="dish-row"><div class="dish-body">'
     + '<div class="dish-top">'
     +   (i.veg ? '<span class="veg-mark" title="Vegetarian"><i></i></span>' : '')
     +   '<h4>' + esc(i.name) + '</h4>'
@@ -365,8 +410,10 @@ function dishCard(i){
     + '</div>'
     + (i.description ? '<p>' + esc(i.description) + '</p>' : '<p></p>')
     + (i.spice ? '<div class="spice">' + SPICE[Math.min(3, i.spice)] + '</div>' : '')
-    + '<div class="dish-foot"><span class="price">' + fmt(i.price) + '</span>' + control + '</div>'
-    + '</article>';
+    + '<div class="dish-foot"><span class="price">' + fmt(i.price) + '</span>' + addControl(i) + '</div>'
+    + '</div>'
+    + (photo ? '<img class="dish-img" src="' + photo + '" alt="' + esc(i.name) + '" loading="lazy">' : '')
+    + '</div></article>';
 }
 
 function renderBasket(){
@@ -419,8 +466,8 @@ function renderType(){
   $('tglDelivery').className = orderType === 'delivery' ? 'on' : '';
   $('addressWrap').style.display = orderType === 'delivery' ? 'block' : 'none';
   $('etaText').textContent = orderType === 'delivery'
-    ? 'Delivered to your door · ' + fmt(settings.deliveryFee) + ' delivery, free over ' + fmt(settings.freeDeliveryOver)
-    : 'Collect from the shop · usually ready in 20–30 minutes';
+    ? 'Delivered to your door · ' + fmt(settings.deliveryFee) + ' delivery, free over ' + fmt(settings.freeDeliveryOver) + ' · Minimum order ' + fmt(settings.minimumOrder)
+    : 'Collect from the shop · usually ready in 20–30 minutes · Minimum order ' + fmt(settings.minimumOrder);
   $('timeHint').textContent = orderType === 'delivery'
     ? 'We will aim to deliver around your chosen time.'
     : 'We will aim to have it ready for collection around your chosen time.';
