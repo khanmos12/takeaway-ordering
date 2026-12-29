@@ -225,6 +225,22 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, fs.readFileSync(path.join(__dirname, 'public', file), 'utf8'), 'text/html');
   }
 
+  // Dish/hero photos from public/images — filename only, no path traversal.
+  if (req.method === 'GET' && url.pathname.startsWith('/images/')) {
+    const MIME = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png' };
+    let name;
+    try { name = decodeURIComponent(url.pathname.slice('/images/'.length)); } catch { name = ''; }
+    const ext = path.extname(name).toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]*\.(webp|jpg|jpeg|png)$/i.test(name) || !MIME[ext])
+      return send(res, 404, { error: 'Not found.' });
+    const imagesDir = path.join(__dirname, 'public', 'images');
+    const filePath = path.resolve(imagesDir, name);
+    if (!filePath.startsWith(imagesDir + path.sep) || !fs.existsSync(filePath))
+      return send(res, 404, { error: 'Not found.' });
+    res.writeHead(200, { 'Content-Type': MIME[ext], 'Cache-Control': 'public, max-age=86400' });
+    return res.end(fs.readFileSync(filePath));
+  }
+
   // Epson Server Direct Print: the printer polls this URL for jobs.
   // Configure on the printer: Server Direct Print URL =
   // https://your-domain/epson/print?key=YOUR_PRINTER_KEY
