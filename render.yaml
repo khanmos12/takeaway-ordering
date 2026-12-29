@@ -1,0 +1,39 @@
+# Render Blueprint — free-tier demo deployment of the ordering system.
+# Deploy: Render Dashboard -> New -> Blueprint -> connect the repo that
+# contains this folder (render.yaml must be at the repo root; if this folder
+# is a subfolder of the repo, set the service Root Directory to it instead
+# and create a Web Service manually with the settings below).
+#
+# Manual Web Service settings (same thing):
+#   Runtime: Node        Plan: Free        Region: Frankfurt
+#   Build command: npm install   (no dependencies — finishes instantly)
+#   Start command: npm start     (= node server.js, listens on $PORT)
+#   Health check path: /healthz
+#   Env vars: ADMIN_PASSWORD, PRINTER_KEY (both generated below)
+#
+# Free-tier caveats: the service sleeps after ~15 minutes idle (next visit
+# takes ~a minute to wake) and its filesystem is ephemeral, so data.json
+# (orders + menu edits) resets to the demo seed on restart/wake. Fine for
+# showing a customer; use a paid instance + persistent disk, or your own
+# server, for real trading.
+services:
+  - type: web
+    name: spice-route-kitchen-ordering
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # Render generates a random value. To log in to /admin, read it in
+      # Dashboard -> service -> Environment, or replace it there with a
+      # password of your own (recommended before sharing the link widely).
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      # Secret for the Epson TM-m30III Server Direct Print URL:
+      #   https://<service>.onrender.com/epson/print?key=<PRINTER_KEY>
+      - key: PRINTER_KEY
+        generateValue: true
