@@ -46,6 +46,8 @@
   /* ---------- layout ---------- */
   .layout{max-width:1120px;margin:auto;padding:18px 16px 110px;display:grid;grid-template-columns:1fr;gap:22px}
   @media(min-width:920px){.layout{grid-template-columns:minmax(0,1fr) 370px;padding-bottom:60px}}
+  .layout>*{min-width:0}
+  #mostLoved,#menu{min-width:0;max-width:100%}
   /* ---------- search + categories ---------- */
   .tools{display:flex;gap:10px;flex-wrap:nowrap}
   .search{flex:1 1 auto;min-width:0;position:relative}
@@ -244,7 +246,7 @@
         <label for="fNotes">Notes for the kitchen <span style="color:var(--muted);font-weight:500">(optional)</span></label>
         <textarea id="fNotes" rows="2" placeholder="Allergies, spice level, anything else…"></textarea>
         <button class="place" id="placeBtn" type="submit">Place order</button>
-        <p class="pay-note" id="payNote">Pay by cash or card on collection</p>
+        <p class="pay-note" id="payNote">Card payment only — pay by card on collection</p>
         <p class="msg" id="msg" role="status"></p>
       </form>
     </div>
@@ -315,7 +317,7 @@ async function load(){
   document.title = settings.shopName + ' — Order Online';
   $('shopName').textContent = settings.shopName;
   $('heroName').textContent = settings.shopName;
-  $('footer').textContent = settings.shopName + ' · Order online for collection or delivery · Pay on collection/delivery';
+  $('footer').textContent = settings.shopName + ' · Order online for collection or delivery · Card payment only — pay by card on collection/delivery';
   const closed = isClosed();
   $('infoChips').innerHTML =
     '<span class="chip">🕐 ' + (closed ? 'Closed — not accepting orders' : 'Open — accepting orders') + '</span>' +
@@ -460,7 +462,7 @@ function renderBasket(){
     btn.disabled = true;
     btn.textContent = 'Minimum order ' + fmt(settings.minimumOrder) + ' — add ' + fmt(settings.minimumOrder - t.subtotal) + ' more';
   } else { btn.disabled = false; btn.textContent = 'Place order · ' + fmt(t.total); }
-  $('payNote').textContent = 'Pay by cash or card on ' + orderType;
+  $('payNote').textContent = 'Card payment only — pay by card on ' + orderType;
 
   const bar = $('mobileBar');
   bar.className = 'mobile-bar' + (t.count ? ' show' : '');
@@ -536,7 +538,7 @@ $('checkoutForm').addEventListener('submit', async e => {
     $('confirmDetail').textContent =
       (orderType === 'delivery' ? 'Delivery' : 'Collection')
       + ($('fTime').value ? ' around ' + $('fTime').value : ' as soon as possible')
-      + ' · Total ' + fmt(d.total) + ' · Pay by cash or card on ' + orderType + '.'
+      + ' · Total ' + fmt(d.total) + ' · Card payment only — pay by card on ' + orderType + '.'
       + ' Please quote your order code if you call us.';
     $('basketWrap').classList.remove('open');
     $('mainLayout').style.display = 'none';
