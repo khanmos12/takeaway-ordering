@@ -149,7 +149,7 @@ function epsonReceiptXml(order) {
     receiptLine('Subtotal', gbp(order.subtotal)),
     receiptLine('Delivery', gbp(order.deliveryFee)),
     receiptLine('TOTAL', gbp(order.total)),
-    `Payment: pay on ${order.type === 'delivery' ? 'delivery' : 'collection'}`,
+    `Payment: Card payment only (pay by card on ${order.type === 'delivery' ? 'delivery' : 'collection'})`,
     ...(order.notes ? ['-'.repeat(42), `Notes: ${order.notes}`] : []),
     '-'.repeat(42),
     'Thank you'
